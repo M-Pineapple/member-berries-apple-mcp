@@ -26,7 +26,7 @@ A fun macOS MCP that makes your assistant feel like a helpful friend who actuall
 
 Not affiliated with South Park or Comedy Central. Just a wink, a berry cluster, and a local memory file.
 
-**v2.1.5** · [MCP](https://modelcontextprotocol.io) · MIT · Bun or npm · data stays on your Mac
+**v2.1.6** · [MCP](https://modelcontextprotocol.io) · MIT · Bun or npm · data stays on your Mac
 
 ---
 
@@ -49,7 +49,7 @@ Three steps. Then ask *“What's on today?”* Bun runs a clone of the source. n
 
    **npm**
 
-   Node.js 18 or later is enough. The package on npm is [`member-berries-apple-mcp`](https://www.npmjs.com/package/member-berries-apple-mcp) (current release 2.1.4). The bin is `member-berries-mcp`.
+   Node.js 18 or later is enough. The package on npm is [`member-berries-apple-mcp`](https://www.npmjs.com/package/member-berries-apple-mcp) (current release 2.1.6). The bin is `member-berries-mcp`.
 
    ```bash
    npm install -g member-berries-apple-mcp

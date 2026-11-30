@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.6] - 2026-11-30
+
+### Added
+
+- Official MCP Registry metadata. `server.json` names the server `io.github.M-Pineapple/member-berries-apple-mcp`, and the npm package includes `mcpName` so this release can be published to the registry.
+
 ## [2.1.5] - 2026-11-10
 
 ### Added
