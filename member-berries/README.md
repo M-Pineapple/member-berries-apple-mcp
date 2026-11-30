@@ -21,7 +21,7 @@ bun run index.ts
 
 ### npm
 
-Node.js 18 or later is enough. The package on npm is [`member-berries-apple-mcp`](https://www.npmjs.com/package/member-berries-apple-mcp) (current release 2.1.4). The bin is `member-berries-mcp`.
+Node.js 18 or later is enough. The package on npm is [`member-berries-apple-mcp`](https://www.npmjs.com/package/member-berries-apple-mcp) (current release 2.1.6). The bin is `member-berries-mcp`.
 
 ```bash
 npm install -g member-berries-apple-mcp

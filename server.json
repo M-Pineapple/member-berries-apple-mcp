@@ -7,12 +7,12 @@
     "url": "https://github.com/M-Pineapple/member-berries-apple-mcp",
     "source": "github"
   },
-  "version": "2.1.5",
+  "version": "2.1.6",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "member-berries-apple-mcp",
-      "version": "2.1.5",
+      "version": "2.1.6",
       "transport": {
         "type": "stdio"
       }
