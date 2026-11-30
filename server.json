@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.M-Pineapple/member-berries-apple-mcp",
+  "title": "Member Berries",
+  "description": "Gives MCP clients local memory of Apple Calendar, Notes and Reminders.",
+  "repository": {
+    "url": "https://github.com/M-Pineapple/member-berries-apple-mcp",
+    "source": "github"
+  },
+  "version": "2.1.5",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "member-berries-apple-mcp",
+      "version": "2.1.5",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
