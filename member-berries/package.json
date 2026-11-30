@@ -1,6 +1,7 @@
 {
   "name": "member-berries-apple-mcp",
   "version": "2.1.5",
+  "mcpName": "io.github.M-Pineapple/member-berries-apple-mcp",
   "type": "module",
   "description": "Member Berries — a friendly Apple MCP for Calendar, Notes, and Reminders with local day-memory",
   "author": "Pineapple (M-Pineapple)",
