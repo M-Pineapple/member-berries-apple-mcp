@@ -9,10 +9,16 @@ Member Berries 'members.
 
 Your AI assistant (Claude, ChatGPT, Cursor or any MCP client) gets local memory of Calendar, Notes and Reminders — so it actually 'members your day.
 
-[![Licence: MIT](https://img.shields.io/github/license/M-Pineapple/member-berries-apple-mcp)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Stars](https://img.shields.io/github/stars/M-Pineapple/member-berries-apple-mcp)](https://github.com/M-Pineapple/member-berries-apple-mcp/stargazers)
+[![npm version](https://img.shields.io/npm/v/member-berries-apple-mcp)](https://www.npmjs.com/package/member-berries-apple-mcp)
+[![npm downloads](https://img.shields.io/npm/dt/member-berries-apple-mcp)](https://www.npmjs.com/package/member-berries-apple-mcp)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-blue)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.M-Pineapple%2Fmember-berries-apple-mcp/versions/latest)
 [![M-Pineapple/member-berries-apple-mcp MCP server](https://glama.ai/mcp/servers/M-Pineapple/member-berries-apple-mcp/badges/score.svg)](https://glama.ai/mcp/servers/M-Pineapple/member-berries-apple-mcp)
+[![CI](https://img.shields.io/github/actions/workflow/status/M-Pineapple/member-berries-apple-mcp/ci.yml?label=CI)](https://github.com/M-Pineapple/member-berries-apple-mcp/actions/workflows/ci.yml)
+[![Node.js 18+](https://img.shields.io/badge/node-18%2B-brightgreen.svg)](https://nodejs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Licence: MIT](https://img.shields.io/github/license/M-Pineapple/member-berries-apple-mcp)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/M-Pineapple/member-berries-apple-mcp)](https://github.com/M-Pineapple/member-berries-apple-mcp/stargazers)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/M-Pineapple/member-berries-apple-mcp)
 
 </div>
 
