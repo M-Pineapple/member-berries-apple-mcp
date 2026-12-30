@@ -34,7 +34,7 @@ A fun macOS MCP that makes your assistant feel like a helpful friend who actuall
 
 Not affiliated with South Park or Comedy Central. Just a wink, a berry cluster, and a local memory file.
 
-**v2.1.6** · [MCP](https://modelcontextprotocol.io) · MIT · Bun or npm · data stays on your Mac
+**v2.2.0** · [MCP](https://modelcontextprotocol.io) · MIT · Bun, npm, or `.mcpb` · data stays on your Mac
 
 ---
 
@@ -42,9 +42,13 @@ Not affiliated with South Park or Comedy Central. Just a wink, a berry cluster, 
 
 ## Quick start
 
-Three steps. Then ask *“What's on today?”* Bun runs a clone of the source. npm runs the published package.
+Three steps. Then ask *“What's on today?”* Pick **Claude Desktop `.mcpb`** (one-click), **npm**, or **Bun**.
 
 1. **Install the server**
+
+   **One-click Claude Desktop extension (`.mcpb`)**
+
+   Download `member-berries-apple-mcp-v2.2.0.mcpb` from [GitHub Releases](https://github.com/M-Pineapple/member-berries-apple-mcp/releases) and double-click it (or drag it into Claude Desktop → Settings → Extensions). No JSON editing or Bun/npm install required.
 
    **Bun**
 
@@ -57,7 +61,7 @@ Three steps. Then ask *“What's on today?”* Bun runs a clone of the source. n
 
    **npm**
 
-   Node.js 18 or later is enough. The package on npm is [`member-berries-apple-mcp`](https://www.npmjs.com/package/member-berries-apple-mcp) (current release 2.1.6). The bin is `member-berries-mcp`.
+   Node.js 18 or later is enough. The package on npm is [`member-berries-apple-mcp`](https://www.npmjs.com/package/member-berries-apple-mcp) (current release 2.2.0). The bin is `member-berries-mcp`.
 
    ```bash
    npm install -g member-berries-apple-mcp
@@ -69,7 +73,7 @@ Three steps. Then ask *“What's on today?”* Bun runs a clone of the source. n
    npx -y member-berries-apple-mcp
    ```
 
-2. **Point your MCP client at it**
+2. **Point your MCP client at it** *(skip if you installed via `.mcpb`)*
 
    **Bun**
 
@@ -131,7 +135,7 @@ Same tools, friendlier vibe. The assistant stops sounding like a robot reading a
 | You are… | Start here |
 |---|---|
 | A macOS user who wants an assistant with *personality* | Install above, paste the optional prompt, ask *“What's on today?”* |
-| On Cursor, ChatGPT, Claude Code or another MCP host | Bun or npm. See [Quick start](#quick-start) |
+| On Cursor, ChatGPT, Claude Code or another MCP host | `.mcpb`, Bun, or npm. See [Quick start](#quick-start) |
 | Privacy-first | Local `~/.member-berries-memory.json` (mode 600). No cloud sync from this server |
 | Already using Memory Service / other Apple MCPs | This is **fun day-memory + Apple surfaces**, not general conversation memory |
 
@@ -139,9 +143,9 @@ Same tools, friendlier vibe. The assistant stops sounding like a robot reading a
 
 ## Features
 
-- **Briefing** — one `briefing` / `today` call for calendar, due reminders, note titles, starters
-- **Calendar memory** — search, list, open, create
-- **Notes** — title + snippet by default; full body on demand
+- **Briefing** — one `briefing` call for today's calendar, due & overdue reminders, recent note titles, 24h day-memory highlights, and starters
+- **Calendar memory** — search, list (full interval overlap for all-day, ongoing, and multi-day events), open, create
+- **Notes** — title + snippet by default; full body on demand; bounded pagination (`limit`, `offset`) and `modifiedAfter` filtering
 - **Reminders** — list, search, create, complete, delete, listById
 - **Member Berries memory** — built-in conversation starters ('member energy included)
 - **Focused scope** — Calendar, Notes, Reminders only (no Messages / Mail / Contacts)
@@ -166,9 +170,9 @@ The `briefing` tool is the one-shot day summary. Calendar, Notes and Reminders c
 
 | Tool | Operations |
 |---|---|
-| `briefing` | `today` — day summary with a side of 'member |
+| `briefing` | `today` (optional) — calendar, due & overdue reminders, recent notes, 24h memories, and starters |
 | `calendar` | `search`, `list`, `open`, `create` |
-| `notes` | `search`, `list`, `get`, `create` (`includeBody`, `folderName`) |
+| `notes` | `search`, `list`, `get`, `create` (`includeBody`, `folderName`, `limit`, `offset`, `modifiedAfter`) |
 | `reminders` | `list`, `search`, `open`, `create`, `listById`, `complete`, `delete` |
 | `memberberries` | `get_starters`, `get_memories`, `check_events` |
 

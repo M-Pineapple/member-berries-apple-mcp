@@ -1,6 +1,6 @@
 {
   "name": "member-berries-apple-mcp",
-  "version": "2.1.6",
+  "version": "2.2.0",
   "mcpName": "io.github.M-Pineapple/member-berries-apple-mcp",
   "type": "module",
   "description": "Member Berries — a friendly Apple MCP for Calendar, Notes, and Reminders with local day-memory",
@@ -42,6 +42,7 @@
     "dev": "bun run index.ts",
     "start": "bun run index.ts",
     "build": "bun build ./index.ts --target node --outdir dist --packages external",
+    "build:mcpb": "bun build ./index.ts --target node --outfile ../build/mcpb/index.mjs",
     "prepublishOnly": "bun run build",
     "test": "bun test tests"
   },

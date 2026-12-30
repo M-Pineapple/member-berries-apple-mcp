@@ -22,12 +22,21 @@ import { join } from "path";
 import { readFileSync } from "fs";
 
 describe("version pin", () => {
-  test("version.ts matches package.json", () => {
+  test("version.ts matches package.json, server.json, and manifest.json", () => {
     const pkg = JSON.parse(
       readFileSync(new URL("../package.json", import.meta.url), "utf-8")
     );
+    const serverJson = JSON.parse(
+      readFileSync(new URL("../../server.json", import.meta.url), "utf-8")
+    );
+    const manifestJson = JSON.parse(
+      readFileSync(new URL("../../manifest.json", import.meta.url), "utf-8")
+    );
     expect(VERSION).toBe(pkg.version);
-    expect(VERSION).toBe("2.1.6");
+    expect(VERSION).toBe(serverJson.version);
+    expect(VERSION).toBe(serverJson.packages[0].version);
+    expect(VERSION).toBe(manifestJson.version);
+    expect(VERSION).toBe("2.2.0");
   });
 });
 

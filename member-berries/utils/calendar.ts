@@ -1,6 +1,13 @@
 import { run } from "@jxa/run";
 import { AppleAccessError } from "./errors";
 import { CONFIG, PRIORITY_NAMES } from "./calendarConfig";
+import {
+  buildCalendarWhoseFilter,
+  eventOverlapsWindow,
+  matchesCalendarSearch,
+  resolveDateWindow,
+} from "./calendarRange";
+import { tryFastReadCalendarEvents } from "./fastReader";
 
 export interface CalendarEvent {
   id: string;
@@ -55,6 +62,8 @@ async function requireCalendarAccess(): Promise<void> {
 /**
  * Shared JXA walker used by getEvents and searchEvents.
  * Priority calendars first, then the rest, up to maxCalendars.
+ * Uses interval-overlap whose predicates and bulk property projection
+ * with graceful per-event fallback.
  */
 async function collectEvents(args: EventArgs): Promise<CalendarEvent[]> {
   return (await run((args: EventArgs) => {
@@ -69,6 +78,39 @@ async function collectEvents(args: EventArgs): Promise<CalendarEvent[]> {
       const startDate = args.fromDate ? new Date(args.fromDate) : defaultStart;
       const endDate = args.toDate ? new Date(args.toDate) : defaultEnd;
 
+      const overlaps = (eventStart: Date, eventEnd: Date): boolean => {
+        const eStart = eventStart.getTime();
+        const eEnd = eventEnd.getTime();
+        const wStart = startDate.getTime();
+        const wEnd = endDate.getTime();
+        if (
+          Number.isNaN(eStart) ||
+          Number.isNaN(eEnd) ||
+          Number.isNaN(wStart) ||
+          Number.isNaN(wEnd)
+        ) {
+          return false;
+        }
+        if (wStart === wEnd) {
+          return eStart <= wStart && eEnd >= wStart;
+        }
+        if (eEnd <= eStart) {
+          return eStart >= wStart && eStart <= wEnd;
+        }
+        return eEnd > wStart && eStart < wEnd;
+      };
+
+      const matchesSearch = (
+        title: string,
+        location: string | null,
+        notes: string | null
+      ): boolean => {
+        if (!args.searchText) return true;
+        const needle = args.searchText.toLowerCase();
+        const hay = `${title} ${location || ""} ${notes || ""}`.toLowerCase();
+        return hay.includes(needle);
+      };
+
       const calendars = Calendar.calendars();
       const events: CalendarEvent[] = [];
       let calendarsProcessed = 0;
@@ -77,7 +119,7 @@ async function collectEvents(args: EventArgs): Promise<CalendarEvent[]> {
         try {
           const eventStartDate = new Date(event.startDate());
           const eventEndDate = new Date(event.endDate());
-          if (eventEndDate < startDate || eventStartDate > endDate) return null;
+          if (!overlaps(eventStartDate, eventEndDate)) return null;
 
           let title = "Unknown Title";
           let location: string | null = null;
@@ -98,11 +140,7 @@ async function collectEvents(args: EventArgs): Promise<CalendarEvent[]> {
             /* null */
           }
 
-          if (args.searchText) {
-            const needle = args.searchText.toLowerCase();
-            const hay = `${title} ${location || ""} ${notes || ""}`.toLowerCase();
-            if (!hay.includes(needle)) return null;
-          }
+          if (!matchesSearch(title, location, notes)) return null;
 
           const eventData: CalendarEvent = {
             id: "",
@@ -146,6 +184,80 @@ async function collectEvents(args: EventArgs): Promise<CalendarEvent[]> {
         }
       };
 
+      const tryReadBulk = (calendarEvents: any, calName: string): boolean => {
+        try {
+          const startDates = calendarEvents.startDate();
+          const endDates = calendarEvents.endDate();
+          const summaries = calendarEvents.summary();
+          const uids = calendarEvents.uid();
+
+          let locations: any[] = [];
+          try {
+            locations = calendarEvents.location();
+          } catch {
+            locations = [];
+          }
+          let descriptions: any[] = [];
+          try {
+            descriptions = calendarEvents.description();
+          } catch {
+            descriptions = [];
+          }
+          let allDays: any[] = [];
+          try {
+            allDays = calendarEvents.alldayEvent();
+          } catch {
+            allDays = [];
+          }
+          let urls: any[] = [];
+          try {
+            urls = calendarEvents.url();
+          } catch {
+            urls = [];
+          }
+
+          const count = Math.min(startDates.length, args.maxEventsPerCalendar);
+          for (let i = 0; i < count && events.length < args.limit; i++) {
+            const eventStartDate = new Date(startDates[i]);
+            const eventEndDate = new Date(endDates[i]);
+            if (!overlaps(eventStartDate, eventEndDate)) continue;
+
+            const title =
+              typeof summaries[i] === "string" && summaries[i]
+                ? summaries[i]
+                : "Unknown Title";
+            const location =
+              typeof locations[i] === "string" ? locations[i] : null;
+            const notes =
+              typeof descriptions[i] === "string" ? descriptions[i] : null;
+
+            if (!matchesSearch(title, location, notes)) continue;
+
+            events.push({
+              id:
+                typeof uids[i] === "string" && uids[i]
+                  ? uids[i]
+                  : `unknown-${Date.now()}-${i}`,
+              title,
+              location,
+              notes,
+              startDate: Number.isNaN(eventStartDate.getTime())
+                ? null
+                : eventStartDate.toISOString(),
+              endDate: Number.isNaN(eventEndDate.getTime())
+                ? null
+                : eventEndDate.toISOString(),
+              calendarName: calName,
+              isAllDay: Boolean(allDays[i]),
+              url: typeof urls[i] === "string" ? urls[i] : null,
+            });
+          }
+          return true;
+        } catch {
+          return false;
+        }
+      };
+
       const processCalendar = (calendar: any, onlyPriority: boolean) => {
         if (events.length >= args.limit || calendarsProcessed >= args.maxCalendars) {
           return;
@@ -159,10 +271,15 @@ async function collectEvents(args: EventArgs): Promise<CalendarEvent[]> {
           calendarsProcessed++;
           const calendarEvents = calendar.events.whose({
             _and: [
-              { startDate: { _greaterThan: startDate } },
-              { endDate: { _lessThan: endDate } },
+              { endDate: { _greaterThanEquals: startDate } },
+              { startDate: { _lessThanEquals: endDate } },
             ],
           });
+
+          if (tryReadBulk(calendarEvents, calName)) {
+            return;
+          }
+
           const convertedEvents = calendarEvents();
           const eventCount = Math.min(
             convertedEvents.length,
@@ -190,11 +307,52 @@ async function collectEvents(args: EventArgs): Promise<CalendarEvent[]> {
   }, args)) as CalendarEvent[];
 }
 
+async function tryFastEvents(
+  limit: number,
+  fromDate?: string,
+  toDate?: string,
+  searchText?: string
+): Promise<CalendarEvent[] | null> {
+  const { startDate, endDate } = resolveDateWindow(
+    fromDate,
+    toDate,
+    CONFIG.PAST_DAYS,
+    CONFIG.FUTURE_DAYS
+  );
+  const fastLimit = searchText ? Math.max(limit * 5, 100) : limit;
+  const fast = await tryFastReadCalendarEvents(
+    startDate.toISOString(),
+    endDate.toISOString(),
+    fastLimit
+  );
+  if (fast === null) return null;
+
+  return fast
+    .filter((event) => {
+      if (!event.startDate || !event.endDate) return false;
+      if (
+        !eventOverlapsWindow(
+          new Date(event.startDate),
+          new Date(event.endDate),
+          startDate,
+          endDate
+        )
+      ) {
+        return false;
+      }
+      return matchesCalendarSearch(event, searchText);
+    })
+    .slice(0, limit);
+}
+
 async function getEvents(
   limit = 10,
   fromDate?: string,
   toDate?: string
 ): Promise<CalendarEvent[]> {
+  const fast = await tryFastEvents(limit, fromDate, toDate);
+  if (fast !== null) return fast;
+
   await requireCalendarAccess();
   console.error("getEvents - Starting to fetch calendar events");
   const events = await collectEvents({
@@ -219,6 +377,9 @@ async function searchEvents(
   fromDate?: string,
   toDate?: string
 ): Promise<CalendarEvent[]> {
+  const fast = await tryFastEvents(limit, fromDate, toDate, searchText);
+  if (fast !== null) return fast;
+
   await requireCalendarAccess();
   console.error(`searchEvents - Processing calendars for search: "${searchText}"`);
   const events = await collectEvents({
@@ -380,6 +541,12 @@ async function createEvent(
 }
 
 export { PRIORITY_NAMES, CONFIG } from "./calendarConfig";
+export {
+  buildCalendarWhoseFilter,
+  eventOverlapsWindow,
+  matchesCalendarSearch,
+  resolveDateWindow,
+} from "./calendarRange";
 
 export default {
   searchEvents,

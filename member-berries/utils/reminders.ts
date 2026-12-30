@@ -2,8 +2,14 @@ import { run } from "@jxa/run";
 import { AppleAccessError } from "./errors";
 import {
   filterRemindersByListId,
+  filterRemindersDueOrOverdue,
   filterRemindersDueToday,
+  filterRemindersOverdue,
 } from "./remindersFormat";
+import {
+  tryFastReadReminderLists,
+  tryFastReadReminders,
+} from "./fastReader";
 
 export interface ReminderList {
   name: string;
@@ -25,7 +31,12 @@ export interface Reminder {
   priority?: number;
 }
 
-export { filterRemindersByListId, filterRemindersDueToday };
+export {
+  filterRemindersByListId,
+  filterRemindersDueOrOverdue,
+  filterRemindersDueToday,
+  filterRemindersOverdue,
+};
 
 class ReminderCache {
   private cache: Reminder[] | null = null;
@@ -42,6 +53,12 @@ class ReminderCache {
   }
 
   private async fetchAll(): Promise<Reminder[]> {
+    const fast = await tryFastReadReminders();
+    if (fast !== null) {
+      return fast;
+    }
+
+    await requireRemindersRunning();
     return await run(() => {
       const Reminders = Application("Reminders");
       const lists = Reminders.lists();
@@ -111,6 +128,11 @@ async function requireRemindersRunning(): Promise<void> {
 }
 
 async function getAllLists(): Promise<ReminderList[]> {
+  const fast = await tryFastReadReminderLists();
+  if (fast !== null) {
+    return fast;
+  }
+
   await requireRemindersRunning();
   try {
     const lists = await run(() => {
@@ -131,7 +153,6 @@ async function getAllLists(): Promise<ReminderList[]> {
 }
 
 async function getAllReminders(listName?: string): Promise<Reminder[]> {
-  await requireRemindersRunning();
   try {
     const allReminders = await cache.getAll();
     if (listName) {
@@ -148,7 +169,6 @@ async function getAllReminders(listName?: string): Promise<Reminder[]> {
 }
 
 async function searchReminders(searchText: string): Promise<Reminder[]> {
-  await requireRemindersRunning();
   const allReminders = await cache.getAll();
   const lower = searchText.toLowerCase();
   return allReminders.filter(
@@ -247,7 +267,6 @@ async function getRemindersFromListById(
   listId: string,
   _props?: string[]
 ): Promise<Reminder[]> {
-  await requireRemindersRunning();
   try {
     const allReminders = await cache.getAll();
     return filterRemindersByListId(allReminders, listId);
@@ -355,6 +374,8 @@ export default {
   deleteReminder,
   filterRemindersByListId,
   filterRemindersDueToday,
+  filterRemindersOverdue,
+  filterRemindersDueOrOverdue,
   isRemindersRunning,
   clearCache: () => cache.clearCache(),
 };

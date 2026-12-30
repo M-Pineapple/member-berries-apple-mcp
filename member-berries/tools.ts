@@ -39,6 +39,21 @@ const NOTES_TOOL: Tool = {
         description:
           "Include full note body (default false — returns title + snippet only)",
       },
+      limit: {
+        type: "number",
+        description:
+          "Max notes to return for list/search (optional, default 50, max 200)",
+      },
+      offset: {
+        type: "number",
+        description:
+          "Zero-based pagination offset for list/search (optional, default 0)",
+      },
+      modifiedAfter: {
+        type: "string",
+        description:
+          "ISO date filter — only return notes modified on or after this timestamp (optional for list/search)",
+      },
     },
     required: ["operation"],
   },
@@ -189,7 +204,7 @@ const MEMBER_BERRIES_TOOL: Tool = {
 const BRIEFING_TOOL: Tool = {
   name: "briefing",
   description:
-    "One-shot day briefing: today's calendar, due reminders, recent note titles, and conversation starters",
+    "One-shot daily briefing: today's calendar events, due and overdue reminders, recent note titles, local day-memory highlights, and conversation starters",
   inputSchema: {
     type: "object",
     properties: {

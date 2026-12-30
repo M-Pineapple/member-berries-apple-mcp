@@ -18,6 +18,7 @@ cleanup.sh
 *.build/
 build/
 dist/
+*.mcpb
 
 # IDE
 .vscode/
