@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-30
+
+### Added
+- One-click Claude Desktop Extension (`.mcpb`) packaging: root `manifest.json`, `.mcpbignore`, `bun run build:mcpb` standalone Node bundle, CI validation, and automatic `.mcpb` asset upload to GitHub Releases in `publish.yml` (#25).
+- `briefing` now surfaces overdue incomplete reminders alongside due-today reminders and includes 24-hour Member Berries local day-memory highlights (#25).
+- Fast read-only query paths for large Apple libraries: bulk JXA property projections in Calendar and Notes (with graceful per-item fallback), folder-scoped Notes JXA queries, bounded `limit`/`offset` pagination and `modifiedAfter` date-window filtering on `notes` `list`/`search`, lightweight title-only note fetching for `briefing`, O(1) `whose` lookup in `getNoteById`, and an opt-in read-only EventKit helper adapter (`MEMBER_BERRIES_EVENTKIT_HELPER`) with automatic fallback to JXA (#24).
+
+### Fixed
+- Calendar date-range queries now use interval overlap (`endDate >= start` and `startDate <= end` in JXA `whose` plus exact overlap filtering) instead of strict containment, so all-day, ongoing, multi-day, boundary-aligned, and recently completed events are no longer dropped (#26).
+- `CallToolRequestSchema` defaults omitted `arguments` to `{}` so zero-argument `briefing` calls succeed, and wraps Calendar reads in `try/catch` so Calendar permission or runtime errors return a partial briefing instead of aborting (#27).
+
 ## [2.1.6] - 2026-11-30
 
 ### Added

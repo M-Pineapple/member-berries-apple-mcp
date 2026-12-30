@@ -5,6 +5,7 @@ export type NoteRecord = {
   name: string;
   content: string;
   folderName?: string;
+  modificationDate?: string | null;
 };
 
 export type NoteSummary = {
@@ -13,7 +14,17 @@ export type NoteSummary = {
   snippet: string;
   folderName?: string;
   content?: string;
+  modificationDate?: string | null;
 };
+
+export type NotesQueryOptions = {
+  limit?: number;
+  offset?: number;
+  modifiedAfter?: string;
+};
+
+export const DEFAULT_NOTES_LIMIT = 50;
+export const MAX_NOTES_LIMIT = 200;
 
 const SNIPPET_LEN = 160;
 
@@ -30,6 +41,7 @@ export function toNoteSummary(note: NoteRecord, includeBody = false): NoteSummar
     snippet: makeSnippet(note.content || ""),
   };
   if (note.folderName) summary.folderName = note.folderName;
+  if (note.modificationDate) summary.modificationDate = note.modificationDate;
   if (includeBody) summary.content = note.content;
   return summary;
 }
@@ -48,4 +60,50 @@ export function filterNotesByFolder(notes: NoteRecord[], folderName?: string): N
   if (!folderName) return notes;
   const needle = folderName.toLowerCase();
   return notes.filter((n) => (n.folderName || "").toLowerCase() === needle);
+}
+
+export function normalizeNotesQuery(options?: NotesQueryOptions): {
+  limit: number;
+  offset: number;
+  modifiedAfterMs: number | null;
+} {
+  const rawLimit = options?.limit;
+  const limit =
+    typeof rawLimit === "number" && Number.isFinite(rawLimit)
+      ? Math.max(1, Math.min(Math.floor(rawLimit), MAX_NOTES_LIMIT))
+      : DEFAULT_NOTES_LIMIT;
+
+  const rawOffset = options?.offset;
+  const offset =
+    typeof rawOffset === "number" && Number.isFinite(rawOffset)
+      ? Math.max(0, Math.floor(rawOffset))
+      : 0;
+
+  let modifiedAfterMs: number | null = null;
+  if (options?.modifiedAfter) {
+    const parsed = new Date(options.modifiedAfter).getTime();
+    if (!Number.isNaN(parsed)) {
+      modifiedAfterMs = parsed;
+    }
+  }
+
+  return { limit, offset, modifiedAfterMs };
+}
+
+export function applyNoteQueryOptions<T extends { modificationDate?: string | null }>(
+  notes: T[],
+  options?: NotesQueryOptions
+): T[] {
+  const { limit, offset, modifiedAfterMs } = normalizeNotesQuery(options);
+
+  let filtered = notes;
+  if (modifiedAfterMs !== null) {
+    filtered = filtered.filter((note) => {
+      if (!note.modificationDate) return false;
+      const ts = new Date(note.modificationDate).getTime();
+      return !Number.isNaN(ts) && ts >= modifiedAfterMs;
+    });
+  }
+
+  return filtered.slice(offset, offset + limit);
 }

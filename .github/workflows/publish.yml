@@ -44,10 +44,17 @@ jobs:
           set -euo pipefail
           PKG_VERSION="$(node -p "require('./package.json').version")"
           SRC_VERSION="$(bun -e 'import { VERSION } from "./version.ts"; console.log(VERSION)')"
-          if [ "$SRC_VERSION" != "$PKG_VERSION" ]; then
-            echo "version.ts '${SRC_VERSION}' does not match package.json '${PKG_VERSION}'."
-            exit 1
-          fi
+          SRV_VERSION="$(node -p "require('../server.json').version")"
+          SRVP_VERSION="$(node -p "require('../server.json').packages[0].version")"
+          MAN_VERSION="$(node -p "require('../manifest.json').version")"
+          for pair in "version.ts:${SRC_VERSION}" "server.json:${SRV_VERSION}" "server.json packages[0]:${SRVP_VERSION}" "manifest.json:${MAN_VERSION}"; do
+            LABEL="${pair%%:*}"
+            VALUE="${pair#*:}"
+            if [ "$VALUE" != "$PKG_VERSION" ]; then
+              echo "${LABEL} '${VALUE}' does not match package.json '${PKG_VERSION}'."
+              exit 1
+            fi
+          done
           EXPECTED="v${PKG_VERSION}"
           if [ "${GITHUB_REF_NAME}" != "$EXPECTED" ]; then
             echo "Git tag '${GITHUB_REF_NAME}' does not match package.json version (expected '${EXPECTED}')."
@@ -67,3 +74,47 @@ jobs:
             exit 0
           fi
           npm publish --provenance --access public
+
+  release-mcpb:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4 # Pinned. Bump deliberately.
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        working-directory: member-berries
+        run: bun install --frozen-lockfile
+
+      - name: Build and pack .mcpb bundle
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./member-berries/package.json').version")"
+          BUNDLE="member-berries-apple-mcp-v${VERSION}.mcpb"
+          bun run --cwd member-berries build:mcpb
+          npx -y @anthropic-ai/mcpb@2.1.2 validate manifest.json
+          npx -y @anthropic-ai/mcpb@2.1.2 pack . "${BUNDLE}"
+          echo "BUNDLE=${BUNDLE}" >> "$GITHUB_ENV"
+
+      - name: Attach .mcpb bundle to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "${BUNDLE}" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "${BUNDLE}" \
+              --title "${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi

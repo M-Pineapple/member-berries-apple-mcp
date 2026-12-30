@@ -1,0 +1,54 @@
+{
+  "manifest_version": "0.3",
+  "name": "member-berries-apple-mcp",
+  "display_name": "Member Berries",
+  "version": "2.2.0",
+  "description": "Friendly macOS MCP for Apple Calendar, Notes, and Reminders with local day-memory.",
+  "author": {
+    "name": "Pineapple (M-Pineapple)",
+    "url": "https://github.com/M-Pineapple"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/M-Pineapple/member-berries-apple-mcp.git"
+  },
+  "homepage": "https://github.com/M-Pineapple/member-berries-apple-mcp",
+  "icon": "assets/logo.png",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "build/mcpb/index.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/build/mcpb/index.mjs"]
+    }
+  },
+  "tools": [
+    {
+      "name": "briefing",
+      "description": "One-shot daily briefing: today's calendar events, due and overdue reminders, recent note titles, local day-memory highlights, and conversation starters."
+    },
+    {
+      "name": "calendar",
+      "description": "Search, list, open, and create events in Apple Calendar."
+    },
+    {
+      "name": "notes",
+      "description": "Search, list (with pagination and modifiedAfter), get, and create notes in Apple Notes."
+    },
+    {
+      "name": "reminders",
+      "description": "List, search, open, create, listById, complete, and delete reminders in Apple Reminders."
+    },
+    {
+      "name": "memberberries",
+      "description": "Access local Member Berries day-memory highlights, conversation starters, and recent event checks."
+    }
+  ],
+  "compatibility": {
+    "platforms": ["darwin"],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}

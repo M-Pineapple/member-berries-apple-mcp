@@ -27,7 +27,13 @@ jobs:
         run: |
           PKG=$(bun -e 'console.log(require("./package.json").version)')
           VER=$(bun -e 'import { VERSION } from "./version.ts"; console.log(VERSION)')
+          SRV=$(bun -e 'console.log(require("../server.json").version)')
+          SRVP=$(bun -e 'console.log(require("../server.json").packages[0].version)')
+          MAN=$(bun -e 'console.log(require("../manifest.json").version)')
           test "$PKG" = "$VER"
+          test "$PKG" = "$SRV"
+          test "$PKG" = "$SRVP"
+          test "$PKG" = "$MAN"
       - name: Build
         run: bun run build
       - name: Smoke test built server on Node
@@ -36,3 +42,10 @@ jobs:
             | timeout 10 node dist/index.js | grep -q '"serverInfo"'
       - name: Check package contents
         run: npm pack --dry-run
+      - name: Build and validate .mcpb bundle
+        working-directory: .
+        run: |
+          bun run --cwd member-berries build:mcpb
+          npx -y @anthropic-ai/mcpb@2.1.2 validate manifest.json
+          npx -y @anthropic-ai/mcpb@2.1.2 pack . member-berries-apple-mcp.mcpb
+          rm -f member-berries-apple-mcp.mcpb

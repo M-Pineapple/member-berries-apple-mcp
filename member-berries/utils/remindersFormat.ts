@@ -28,6 +28,36 @@ export function filterRemindersDueToday<
     if (r.completed) return false;
     if (!r.dueDate) return false;
     const due = new Date(r.dueDate);
+    if (Number.isNaN(due.getTime())) return false;
     return due >= start && due <= end;
   });
+}
+
+export function filterRemindersOverdue<
+  T extends { completed: boolean; dueDate: string | null },
+>(reminders: T[], now = new Date()): T[] {
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+
+  return reminders
+    .filter((r) => {
+      if (r.completed) return false;
+      if (!r.dueDate) return false;
+      const due = new Date(r.dueDate);
+      if (Number.isNaN(due.getTime())) return false;
+      return due < start;
+    })
+    .sort(
+      (a, b) =>
+        new Date(a.dueDate!).getTime() - new Date(b.dueDate!).getTime()
+    );
+}
+
+export function filterRemindersDueOrOverdue<
+  T extends { completed: boolean; dueDate: string | null },
+>(reminders: T[], now = new Date()): { overdue: T[]; dueToday: T[] } {
+  return {
+    overdue: filterRemindersOverdue(reminders, now),
+    dueToday: filterRemindersDueToday(reminders, now),
+  };
 }
