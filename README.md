@@ -7,7 +7,7 @@
 **'Member when AI assistants felt like friends?**  
 Member Berries 'members.
 
-Your AI assistant (Claude, ChatGPT, Cursor or any MCP client) gets local memory of Calendar, Notes and Reminders — so it actually 'members your day.
+Your AI assistant (Claude, ChatGPT, Cursor or any MCP client) gets local memory of Calendar, Notes and Reminders, so it actually 'members your day.
 
 [![npm version](https://img.shields.io/npm/v/member-berries-apple-mcp)](https://www.npmjs.com/package/member-berries-apple-mcp)
 [![npm downloads](https://img.shields.io/npm/dt/member-berries-apple-mcp)](https://www.npmjs.com/package/member-berries-apple-mcp)
@@ -35,6 +35,8 @@ A fun macOS MCP that makes your assistant feel like a helpful friend who actuall
 Not affiliated with South Park or Comedy Central. Just a wink, a berry cluster, and a local memory file.
 
 **v2.2.0** · [MCP](https://modelcontextprotocol.io) · MIT · Bun, npm, or `.mcpb` · data stays on your Mac
+
+**New in v2.2.0.** The `briefing` tool gives one daily summary of today's calendar, reminders due today or overdue, recent note titles and the last 24 hours of day memory. Calendar lists now include all-day, ongoing and multi-day events, and reads are faster on large libraries. For Claude Desktop, download the one-click `.mcpb` bundle from the [v2.2.0 release](https://github.com/M-Pineapple/member-berries-apple-mcp/releases/tag/v2.2.0) and double-click it. The [Quick start](#quick-start) below also covers npm and Bun.
 
 ---
 
